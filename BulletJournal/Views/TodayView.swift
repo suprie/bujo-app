@@ -1,5 +1,5 @@
-import SwiftUI
 import SwiftData
+import SwiftUI
 
 struct TodayView: View {
     @Environment(\.modelContext) private var modelContext
@@ -12,27 +12,15 @@ struct TodayView: View {
 
     var body: some View {
         NavigationStack {
-            ZStack {
-                OnyxPalette.background
-                    .ignoresSafeArea()
+            VStack(spacing: 0) {
+                header
 
-                VStack(spacing: 0) {
-                    header
+                mainView(viewModel: viewModel)
+                    .frame(maxWidth: .infinity)
 
-                    if viewModel.showReviewFlow {
-                        DailyReviewView(viewModel: viewModel)
-                    } else if viewModel.todayTasks.isEmpty && viewModel.completedTodayTasks.isEmpty
-                        && quickAddText.isEmpty {
-                        emptyState
-                    } else {
-                        taskList
-                    }
-
-                    quickAddBar
-                }
-                .padding(.bottom, keyboard.height)
-                .animation(.easeOut(duration: 0.25), value: keyboard.height)
+                quickAddBar
             }
+            .background(OnyxPalette.background)
             .alert("Error", isPresented: errorBinding) {
                 Button("OK") { viewModel.dismissError() }
             } message: {
@@ -49,6 +37,19 @@ struct TodayView: View {
             .onChange(of: modelContext) { _, newContext in
                 viewModel.configure(with: newContext)
             }
+        }
+    }
+
+    @ViewBuilder
+    private func mainView(viewModel: TaskViewModel) -> some View {
+        if viewModel.showReviewFlow {
+            DailyReviewView(viewModel: viewModel)
+        } else if viewModel.todayTasks.isEmpty && viewModel.completedTodayTasks.isEmpty
+            && quickAddText.isEmpty
+        {
+            emptyState
+        } else {
+            taskList
         }
     }
 
@@ -72,10 +73,12 @@ struct TodayView: View {
                 .foregroundStyle(OnyxPalette.onSurface)
 
             if viewModel.totalActiveCount > 0 {
-                Text("\(viewModel.totalActiveCount) task\(viewModel.totalActiveCount == 1 ? "" : "s")")
-                    .font(.system(size: 13))
-                    .foregroundStyle(OnyxPalette.secondaryText)
-                    .padding(.top, 2)
+                Text(
+                    "\(viewModel.totalActiveCount) task\(viewModel.totalActiveCount == 1 ? "" : "s")"
+                )
+                .font(.system(size: 13))
+                .foregroundStyle(OnyxPalette.secondaryText)
+                .padding(.top, 2)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -117,9 +120,12 @@ struct TodayView: View {
                 if !viewModel.todayTasks.isEmpty {
                     VStack(spacing: 0) {
                         ForEach(viewModel.todayTasks) { task in
-                            TaskRowView(task: task, onToggle: {
-                                performToggle(task)
-                            })
+                            TaskRowView(
+                                task: task,
+                                onToggle: {
+                                    performToggle(task)
+                                }
+                            )
                             .contentShape(.rect)
                             .onTapGesture { editingTask = task }
                             .swipeActions(edge: .trailing, allowsFullSwipe: true) {
@@ -150,9 +156,12 @@ struct TodayView: View {
 
                     VStack(spacing: 0) {
                         ForEach(viewModel.completedTodayTasks) { task in
-                            TaskRowView(task: task, onToggle: {
-                                performToggle(task)
-                            })
+                            TaskRowView(
+                                task: task,
+                                onToggle: {
+                                    performToggle(task)
+                                }
+                            )
                             .contentShape(.rect)
                             .onTapGesture { editingTask = task }
                             .swipeActions(edge: .trailing, allowsFullSwipe: true) {
@@ -182,7 +191,9 @@ struct TodayView: View {
                 .onSubmit { addTask() }
 
             if !quickAddText.isEmpty {
-                Button { addTask() } label: {
+                Button {
+                    addTask()
+                } label: {
                     Image(systemName: "arrow.up.circle.fill")
                         .font(.system(size: 22))
                         .foregroundStyle(OnyxPalette.primary)
@@ -221,4 +232,9 @@ struct TodayView: View {
             viewModel.deleteTaskSync(task)
         }
     }
+}
+
+#Preview {
+    TodayView()
+        .modelContainer(for: TaskItem.self, inMemory: true)
 }

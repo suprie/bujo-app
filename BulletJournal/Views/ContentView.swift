@@ -28,3 +28,8 @@ struct ContentView: View {
         .ignoresSafeArea(.keyboard, edges: .bottom)
     }
 }
+
+#Preview {
+    ContentView()
+        .modelContainer(for: TaskItem.self, inMemory: true)
+}
